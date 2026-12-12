@@ -15,6 +15,11 @@
 static NSString *const DKKeyVideoFullscreen = @"DYKillerVideoFullscreen";
 static NSString *const DKKeyBlockFeedNowPlaying = @"DYKillerBlockFeedNowPlaying";
 
+// 直播 tab 的 Lynx 预览卡里「点击进入直播间」那一行的手动位移（实验性，挑不到就不动）。
+static NSString *const DKKeyLiveLynxPillOffset = @"DYKillerLiveLynxPillOffset";
+// 没有玻璃底栏（iOS 26 以下）时，在自动让位量上再追加的高度。
+static NSString *const DKKeyOpaqueBarInset = @"DYKillerOpaqueBarInset";
+
 #pragma mark - 功能组：评论区
 
 // 评论区回复底栏（单选，整数）：0 显示 / 1 隐藏（原位置可点击回复）/ 2 移除（点击交给列表）；后两档列表均铺满。
