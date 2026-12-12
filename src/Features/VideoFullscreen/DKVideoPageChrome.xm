@@ -3,6 +3,7 @@
 #import "DouyinHeaders.h"
 #import "DKVideoFullscreen.h"
 #import "DKVideoFeedTable.h"
+#import "DKGlassGuard.h"
 #import "DKUtils.h"
 #import <objc/runtime.h>
 #import <math.h>
@@ -758,14 +759,46 @@ NSString *DKLiveChromeLiftStats(void) {
 }
 
 // 抬升量 = Cell 满高 − 表原高；表未撑高或容器尚未长高至满高时返回 0。
+// iOS 26 以下没有玻璃底栏，原生底栏是不透明的：此时只靠「满高 − 表原高」抬升不够，
+// 记录缺失或容器还没长满就会静默不抬，直播 HUD 直接被底栏压住，所以补一条按实际底边兜底的分支。
+static CGFloat DKLiveOpaqueBarInset(UIView *view) {
+    if (DKGlassOSAvailable()) return 0.0;
+    UIWindow *window = view.window;
+    if (!window) return 0.0;
+    UIViewController *root = window.rootViewController;
+    if (![root isKindOfClass:[UITabBarController class]]) return 0.0;
+    UITabBar *bar = ((UITabBarController *)root).tabBar;
+    if (!bar || bar.hidden || bar.alpha <= 0.05) return 0.0;
+    CGRect barRect = [bar convertRect:bar.bounds toView:window];
+    CGFloat inset = CGRectGetHeight(window.bounds) - CGRectGetMinY(barRect);
+    return inset > kDKSignatureTolerance ? inset : 0.0;
+}
+
 static CGFloat DKLiveChromeLift(UIView *container) {
     NSNumber *original = DKVideoFeedTableOriginalHeight(DKFeedTableForView(container));
     UIView *contentView = DKCellContentView(container);
-    if (!original || !contentView) return 0.0;
+    if (!contentView) return 0.0;
 
     CGFloat full = CGRectGetHeight(contentView.bounds);
-    if (CGRectGetHeight(container.bounds) < full - kDKSignatureTolerance) return 0.0;
-    return full - original.doubleValue;
+    if (full <= 0.0) return 0.0;
+
+    if (original && CGRectGetHeight(container.bounds) >= full - kDKSignatureTolerance) {
+        return full - original.doubleValue;
+    }
+
+    // 兜底：撑高记录丢失或容器还没长到满高时，把 HUD 的实际底边抬进底栏上沿以内。
+    CGFloat inset = DKLiveOpaqueBarInset(container);
+    if (inset <= kDKSignatureTolerance) return 0.0;
+
+    UIView *control = nil;
+    if ([container isKindOfClass:DKLivePreStreamContainerClass()]) {
+        control = ((AWELivePreStream4LayerContainerView *)container).controlContainer;
+    }
+    if (!control) return 0.0;
+
+    CGRect controlRect = [control convertRect:control.bounds toView:contentView];
+    CGFloat overflow = CGRectGetMaxY(controlRect) - (full - inset);
+    return overflow > kDKSignatureTolerance ? overflow : 0.0;
 }
 
 // 取容器坐标系下的 identity 底边，避免自身 transform 污染判定。
