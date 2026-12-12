@@ -3,7 +3,9 @@
 #import "DouyinHeaders.h"
 #import "DKVideoFullscreen.h"
 #import "DKVideoFeedTable.h"
+#import "DKAdjustRange.h"
 #import "DKGlassGuard.h"
+#import "DKKeys.h"
 #import "DKUtils.h"
 #import <objc/runtime.h>
 #import <math.h>
@@ -782,23 +784,26 @@ static CGFloat DKLiveChromeLift(UIView *container) {
     CGFloat full = CGRectGetHeight(contentView.bounds);
     if (full <= 0.0) return 0.0;
 
+    // 没有玻璃底栏时（iOS 26 以下）底栏不透明，允许再手动追加一段让位高度。
+    CGFloat extra = DKGlassOSAvailable() ? 0.0 : (CGFloat)DKAdjustValue(DKKeyOpaqueBarInset);
+
     if (original && CGRectGetHeight(container.bounds) >= full - kDKSignatureTolerance) {
-        return full - original.doubleValue;
+        return full - original.doubleValue + extra;
     }
 
     // 兜底：撑高记录丢失或容器还没长到满高时，把 HUD 的实际底边抬进底栏上沿以内。
     CGFloat inset = DKLiveOpaqueBarInset(container);
-    if (inset <= kDKSignatureTolerance) return 0.0;
+    if (inset <= kDKSignatureTolerance) return extra;
 
     UIView *control = nil;
     if ([container isKindOfClass:DKLivePreStreamContainerClass()]) {
         control = ((AWELivePreStream4LayerContainerView *)container).controlContainer;
     }
-    if (!control) return 0.0;
+    if (!control) return extra;
 
     CGRect controlRect = [control convertRect:control.bounds toView:contentView];
     CGFloat overflow = CGRectGetMaxY(controlRect) - (full - inset);
-    return overflow > kDKSignatureTolerance ? overflow : 0.0;
+    return (overflow > kDKSignatureTolerance ? overflow : 0.0) + extra;
 }
 
 // 取容器坐标系下的 identity 底边，避免自身 transform 污染判定。
