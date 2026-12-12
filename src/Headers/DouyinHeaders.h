@@ -304,6 +304,14 @@
 @property (nonatomic, strong) UIView *bottomContainer;
 @end
 
+// 直播 tab 的预览卡：41.5.0 起由 Lynx 渲染，不再是上面的 4 层容器。
+// 卡内容（含「点击进入直播间」胶囊与昵称）全在 LynxView 内部排版，只用于挂布局回调节点。
+@interface AWELiveNewPreStreamViewController : UIViewController
+@end
+
+@interface AWEFeedLiveMultiTabPreviewItemView : UIView
+@end
+
 #pragma mark - 底栏功能组用到的类
 
 // iPad 紧凑底栏两侧的元素按钮（连播 / 弹幕 / 倍速等）。图标、文字与折叠态都由抖音按 viewModel 绘制。
