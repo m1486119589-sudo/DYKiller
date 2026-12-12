@@ -37,6 +37,7 @@
 #import "DKGlassPadElements.h"
 #import "DKKeys.h"
 #import "DKLayoutVariant.h"
+#import "DKLiveLynxPill.h"
 #import "DKShareSelectionHooks.h"
 #import "DKUtils.h"
 #import "DKFeedCardFit.h"
@@ -1069,7 +1070,8 @@ static void DKProbeAppendLivePreview(NSMutableString *out) {
     }
 
     if (containers.count == 0) {
-        [out appendString:@"4 层容器         = (本页没有直播预览)\n"];
+        [out appendString:@"4 层容器         = (本页没有直播预览；Lynx 预览卡见下面的胶囊行位移)\n"];
+        [out appendString:DKLiveLynxPillStats()];
         return;
     }
 
@@ -1078,6 +1080,7 @@ static void DKProbeAppendLivePreview(NSMutableString *out) {
     }
     // 两个同步点分开计：冷启动第一个直播的抬升必然出自槽位那一处，它恒为 0 就是那条路没走通。
     [out appendFormat:@"抬升命中统计: %@\n", DKLiveChromeLiftStats()];
+    [out appendString:DKLiveLynxPillStats()];
 }
 
 #pragma mark - 报告
