@@ -46,6 +46,9 @@ static void DKAdjustLoad(NSArray<NSString *> **outKeys, NSDictionary<NSString *,
         // 进度条与图片指示器
         DKAdjustAdd(list, map, DKKeyProgressOffset, DKAdjustKindOffset, 0, 100, 0);
         DKAdjustAdd(list, map, DKKeyRelatedBarOffset, DKAdjustKindOffset, 0, 100, 0);
+        // 直播 tab 的 Lynx 预览卡与不透明底栏让位
+        DKAdjustAdd(list, map, DKKeyLiveLynxPillOffset, DKAdjustKindOffset, 0, 100, 0);
+        DKAdjustAdd(list, map, DKKeyOpaqueBarInset, DKAdjustKindOffset, 0, 100, 0);
         DKAdjustAdd(list, map, DKKeyStoryIndicatorOffset, DKAdjustKindOffset, 0, 100, 0);
         // 顶栏液态玻璃
         DKAdjustAdd(list, map, DKKeyTopBarGlassHeight, DKAdjustKindScale, 70, 100, 100);
