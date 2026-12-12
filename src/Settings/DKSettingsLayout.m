@@ -407,6 +407,8 @@ static NSArray<DKSettingsSection *> *DKBuildMain(void) {
     DKSettingsPage *enhance = DKPage(@"功能增强", @"ic_squaresplit_outlined_20", @[
         DKSection(@"视频", @[
             DKRow(DKKeyVideoFullscreen, @"ic_fullscreen_outlined_16"),
+            DKRow(DKKeyLiveLynxPillOffset, @"ic_doublearrowup_outlined_20"),
+            DKRow(DKKeyOpaqueBarInset, @"ic_doublearrowup_outlined_20"),
             DKRow(DKKeyProgressAlwaysVisible, @"ic_playertime_outlined_20"),
             DKRow(DKKeyProgressPlayedOnly, @"ic_playerarrow_outlined"),
             DKRow(DKKeyProgressTimeStyle, @"ic_clock_outlined_20"),
